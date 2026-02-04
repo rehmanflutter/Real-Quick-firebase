@@ -1,4 +1,4 @@
-# e_learning
+# E_learning
 
 A new Flutter project.
 
