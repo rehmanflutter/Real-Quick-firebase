@@ -1,5 +1,6 @@
 import 'package:e_learning/View/Drafts/draftsPage.dart';
 import 'package:e_learning/View/Home/home.dart';
+import 'package:e_learning/View/profile/profile_home.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
@@ -25,15 +26,7 @@ class _BottomAppBarScreenState extends State<BottomAppBarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> screens = [
-      HomePage(),
-      DraftsPage(), Text("data"),
-      // HomeScreen(),
-      // JournalScreen(),
-      // GymGPTScreen(),
-      // MyPerformance(),
-      // ProfileScreen(),
-    ];
+    final List<Widget> screens = [HomePage(), DraftsPage(), ProfileHome()];
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,

@@ -2,6 +2,7 @@ import 'package:e_learning/View/Auth/forget_password.dart';
 import 'package:e_learning/View/Auth/sign_in.dart';
 import 'package:e_learning/View/Auth/sign_up.dart';
 import 'package:e_learning/View/Drafts/draftsPage.dart';
+import 'package:e_learning/View/Drafts/history_page.dart';
 import 'package:e_learning/View/Premium/premium.dart';
 import 'package:e_learning/View/SplashOnboarding/splash.dart';
 import 'package:e_learning/core/common/bottomAppBar/bottom_app_bar.dart';
@@ -15,6 +16,7 @@ class AppRoutes {
   static const String premiumPage = '/PremiumPage';
   static const String bottomAppBarScreen = '/BottomAppBarScreen';
   static const String draftsPage = '/DraftsPage';
+  static const String historyPage = '/HistoryPage';
   // static const String gymGPTScreen = '/GymGPTScreen';
   // static const String journalScreen = '/JournalScreen';
   // static const String workoutSchedule = '/WorkoutSchedule';
@@ -35,6 +37,7 @@ class AppRoutes {
     premiumPage: (_) => PremiumPage(),
     bottomAppBarScreen: (_) => BottomAppBarScreen(),
     draftsPage: (_) => DraftsPage(),
+    historyPage: (_) => HistoryPage(),
     // gymGPTScreen: (_) => GymGPTScreen(),
     // journalScreen: (_) => JournalScreen(),
     // workoutSchedule: (_) => WorkoutSchedule(),

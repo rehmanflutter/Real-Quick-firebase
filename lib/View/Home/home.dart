@@ -1,6 +1,7 @@
 import 'package:e_learning/Controller/HomeController/home_controller.dart';
 import 'package:e_learning/Controller/HomeController/video_record_controller.dart';
 import 'package:e_learning/View/Home/widgets/camera_screen.dart';
+import 'package:e_learning/View/Home/widgets/edit_bottom_sheet.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
@@ -24,7 +25,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 3.w),
+      padding: EdgeInsets.symmetric(horizontal: 4.5.w),
       child: GlassContainer(
         child: SizedBox(
           height: 82.h,
@@ -87,6 +88,9 @@ class HomePage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     CustomContainer(
+                      onTap: () {
+                        videoRecordController.pickMultipleVideos();
+                      },
                       circular: 18,
                       borderCol: Colors.black12,
                       borders: true,
@@ -170,8 +174,8 @@ class HomePage extends StatelessWidget {
                             Row(
                               children: [
                                 CustomContainer(
-                                  width: 24.w,
-                                  height: 10.h,
+                                  width: 25.w,
+                                  height: 11.h,
                                   circular: 10,
                                   imageDecoration: DecorationImage(
                                     image: AssetImage(AppImages.imagedame),
@@ -203,7 +207,29 @@ class HomePage extends StatelessWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.only(top: 10),
-                              child: SvgPicture.asset(AppImages.line),
+                              child:
+                              GestureDetector(
+                                onTap: () {
+                                  // Call from anywhere with context
+VideoOptionsBottomSheet.show(
+  context: context,
+  onEdit: () {
+    print('Edit clicked');
+  },
+  onExport: () {
+    print('Export clicked');
+  },
+  onRename: () {
+    print('Rename clicked');
+  },
+  onDelete: () {
+    print('Delete clicked');
+  },
+);
+                                },
+                                child:   SvgPicture.asset(AppImages.line),
+                              )
+                             
                             ),
                           ],
                         ),

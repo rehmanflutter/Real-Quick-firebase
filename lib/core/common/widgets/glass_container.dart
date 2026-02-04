@@ -56,10 +56,11 @@ class GlassContainer extends StatelessWidget {
               )
             : null,
       ),
-      
+
       child: LiquidGlassLayer(
         settings: const LiquidGlassSettings(thickness: 15, blur: 2),
         child: LiquidGlass.withOwnLayer(
+          fake: true,
           settings: const LiquidGlassSettings(
             thickness: 20,
             blur: 1.2,

@@ -1,6 +1,7 @@
 import 'package:e_learning/Controller/HomeController/drafts_controller.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
+import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
 import 'package:e_learning/core/common/widgets/custamContainer.dart';
 import 'package:e_learning/core/common/widgets/glass_container.dart';
@@ -19,11 +20,11 @@ class DraftsPage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 0.w),
+          padding: EdgeInsets.symmetric(horizontal: 4.5.w),
           child: Center(
             child: GlassContainer(
               child: SizedBox(
-                height: 90.h,
+                height: 84.h,
                 width: 90.w,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 3.h),
@@ -64,10 +65,13 @@ class DraftsPage extends StatelessWidget {
                                   ),
 
                                   PopupMenuButton<String>(
-                                    color: Color(0xfffdf6f1),
+                                    color: Color(0xfffef1e8),
                                     borderRadius: BorderRadius.circular(30),
-                                    padding: EdgeInsetsGeometry.all(20),
-                                    icon: SvgPicture.asset(AppImages.line),
+                                    padding: EdgeInsetsGeometry.all(0),
+                                    icon: SvgPicture.asset(
+                                      AppImages.line,
+                                      color: AppColors.black54,
+                                    ),
                                     onSelected: (value) {
                                       if (value == 'edit') {
                                         // controller.editDraft(draft.id);

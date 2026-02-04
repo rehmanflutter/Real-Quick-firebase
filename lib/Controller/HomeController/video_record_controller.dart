@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
 import 'package:e_learning/View/Home/widgets/vide_preview_page.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class VideoCameraController extends GetxController {
@@ -198,4 +201,165 @@ class VideoCameraController extends GetxController {
     _disposeCameraOnly();
     super.onClose();
   }
+
+
+  ////////////////////////
+  ///
+  /// 
+  ///            
+  ///
+  ///
+  ///
+  
+ final ImagePicker _picker = ImagePicker();
+  
+  var selectedVideos = <XFile>[].obs;
+  var isLoading = false.obs;
+
+  // Pick single video
+  Future<void> pickSingleVideo() async {
+    try {
+      isLoading.value = true;
+
+      // Request permission
+      final status = await Permission.photos.request();
+      
+      if (!status.isGranted) {
+        Get.snackbar(
+          'Permission Denied',
+          'Please allow access to photos to pick videos from gallery. Open Settings to grant access.',
+          snackPosition: SnackPosition.BOTTOM,
+          mainButton: TextButton(
+            onPressed: () => openAppSettings(),
+            child: const Text('Open Settings'),
+          ),
+        );
+        isLoading.value = false;
+        return;
+      }
+
+      // Pick video
+      final XFile? video = await _picker.pickVideo(
+        source: ImageSource.gallery,
+        maxDuration: const Duration(minutes: 5),
+      );
+
+      if (video != null) {
+        selectedVideos.add(video);
+        Get.snackbar(
+          'Success',
+          'Video selected',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+
+      isLoading.value = false;
+    } catch (e) {
+      isLoading.value = false;
+      print('Error picking video: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to pick video',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  // Pick multiple videos
+  Future<void> pickMultipleVideos() async {
+    try {
+      isLoading.value = true;
+
+      // Request permission
+      final status = await Permission.photos.request();
+      
+      if (!status.isGranted) {
+        Get.snackbar(
+          'Permission Denied',
+          'Please allow access to photos to pick videos from gallery. Open Settings to grant access.',
+          snackPosition: SnackPosition.BOTTOM,
+          mainButton: TextButton(
+            onPressed: () => openAppSettings(),
+            child: const Text('Open Settings'),
+          ),
+        );
+        isLoading.value = false;
+        return;
+      }
+
+      // Pick multiple videos
+      final List<XFile> videos = await _picker.pickMultipleMedia(
+        imageQuality: 100,
+      );
+
+      if (videos.isNotEmpty) {
+        // Filter only videos (in case images are selected)
+        for (var file in videos) {
+          if (file.path.endsWith('.mp4') || 
+              file.path.endsWith('.mov') || 
+              file.path.endsWith('.avi') ||
+              file.path.endsWith('.mkv')) {
+            selectedVideos.add(file);
+          }
+        }
+
+        Get.snackbar(
+          'Success',
+          '${videos.length} video(s) selected',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+
+      isLoading.value = false;
+    } catch (e) {
+      isLoading.value = false;
+      print('Error picking videos: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to pick videos',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  // Remove video from list
+  void removeVideo(int index) {
+    selectedVideos.removeAt(index);
+    Get.snackbar(
+      'Removed',
+      'Video removed from selection',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  // Clear all videos
+  void clearAllVideos() {
+    selectedVideos.clear();
+    Get.snackbar(
+      'Cleared',
+      'All videos removed',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  // Get video file size
+  Future<String> getVideoSize(XFile video) async {
+    final file = File(video.path);
+    final bytes = await file.length();
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(2)} MB';
+  }
+
+}
+
+
+
+///////
+///
+///
+///
+///
+
+class VideoPickerController extends GetxController {
+ 
 }
