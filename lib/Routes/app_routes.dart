@@ -5,6 +5,8 @@ import 'package:e_learning/View/Drafts/draftsPage.dart';
 import 'package:e_learning/View/Drafts/history_page.dart';
 import 'package:e_learning/View/Premium/premium.dart';
 import 'package:e_learning/View/SplashOnboarding/splash.dart';
+import 'package:e_learning/View/VideoEditingExport/video_export.dart';
+import 'package:e_learning/View/VideoEditingTrimDelete/%20edit_video.dart';
 import 'package:e_learning/core/common/bottomAppBar/bottom_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -17,8 +19,8 @@ class AppRoutes {
   static const String bottomAppBarScreen = '/BottomAppBarScreen';
   static const String draftsPage = '/DraftsPage';
   static const String historyPage = '/HistoryPage';
-  // static const String gymGPTScreen = '/GymGPTScreen';
-  // static const String journalScreen = '/JournalScreen';
+  static const String editVideoPage = '/EditVideoPage';
+  static const String videoExport = '/VideoExport';
   // static const String workoutSchedule = '/WorkoutSchedule';
   // static const String myPerformance = '/MyPerformance';
   // static const String profileScreen = '/ProfileScreen';
@@ -38,8 +40,8 @@ class AppRoutes {
     bottomAppBarScreen: (_) => BottomAppBarScreen(),
     draftsPage: (_) => DraftsPage(),
     historyPage: (_) => HistoryPage(),
-    // gymGPTScreen: (_) => GymGPTScreen(),
-    // journalScreen: (_) => JournalScreen(),
+    editVideoPage: (_) => EditVideoPage(),
+    videoExport: (_) => VideoExport(),
     // workoutSchedule: (_) => WorkoutSchedule(),
     // myPerformance: (_) => MyPerformance(),
     // profileScreen: (_) => ProfileScreen(),

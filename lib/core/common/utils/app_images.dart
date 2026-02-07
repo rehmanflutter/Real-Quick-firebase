@@ -46,21 +46,22 @@ class AppImages {
   static String Change_password = '${imagesPath}Change_password.svg';
   static String history = '${imagesPath}history.svg';
   static String backButton = '${imagesPath}back_button.svg';
-  // static String backButton = '${imagesPath}backButton.svg';
-  // static String iButton = '${imagesPath}iButton.svg';
-  // static String getPick = '${imagesPath}getPick.svg';
-  // static String frontBody = '${imagesPath}Frontbody.png';
-  // static String backBody = '${imagesPath}BackBody.png';
-  // static String caontainerline = '${imagesPath}caontainerline.png';
-  // static String messageSend = '${imagesPath}message_send.svg';
-  // static String calendar = '${imagesPath}calendar.svg';
-  // static String hyrebout = '${imagesPath}hyrebout.png';
-  // static String arrowDowndouble = '${imagesPath}arrowdowndouble.svg';
-  // static String arrowUpDouble = '${imagesPath}arrow_down_double.svg';
-  // static String edit = '${imagesPath}edit.svg';
-  // static String inline = '${imagesPath}inline.png';
-  // static String wide = '${imagesPath}wide.png';
-  // static String plus = '${imagesPath}plus.svg';
+  static String backButtonwhite = '${imagesPath}backButtonwhite.svg';
+  static String premiumBtn = '${imagesPath}premiumBtn.svg';
+  //
+  static String exports = '${imagesPath}exports.svg';
+  static String capction = '${imagesPath}capctio.svg';
+  static String audio = '${imagesPath}audio.svg';
+  static String trim = '${imagesPath}trim.svg';
+  static String record = '${imagesPath}record.svg';
+  static String aIVoiceover = '${imagesPath}aI_voiceover.svg';
+  static String deteled = '${imagesPath}deteled.svg';
+  static String glassefect = '${imagesPath}glassefect.png';
+  static String music = '${imagesPath}music.svg';
+  static String addAudio = '${imagesPath}addAudio.png';
+  static String audiocontainer = '${imagesPath}audiocontainer.svg';
+  static String add_caption = '${imagesPath}add_caption.png';
+  static String horizantalVideo = '${imagesPath}horizantalVideo.svg';
   // static String calendaricon = '${imagesPath}calendaricn.svg';
   // static String body = '${imagesPath}body.png';
   // static String weightscale = '${imagesPath}weightscale.svg';
@@ -97,4 +98,16 @@ class AppImages {
   // // static String editimage = '${imagesPath}editimage.svg';
   // // static String editimage = '${imagesPath}editimage.svg';
   // static String editimage = '${imagesPath}editimage.svg';
+
+  // static String history = '${imagesPath}history.svg';
+  // static String backButton = '${imagesPath}back_button.svg';
+  // static String audio = '${imagesPath}audio.svg';
+  static String video = '${imagesPath}video.svg';
+  static String caption = '${imagesPath}caption.svg';
+  static String checkBox = '${imagesPath}checkBox.svg';
+  static String empty_Checkbox = '${imagesPath}empty_Checkbox.svg';
+  // static String edit_1 = '${imagesPath}edit_1.svg';
+  static String edit_2 = '${imagesPath}edit_2.svg';
+  // static String profile_edit = '${imagesPath}profile_edit.svg';
+  // static String upgrade_plan = '${imagesPath}upgrade_plan.svg';
 }

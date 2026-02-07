@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:e_learning/Routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
@@ -70,9 +71,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
         child: Column(
           children: [
             _buildAppBar(),
-            Expanded(
-              child: _buildContent(),
-            ),
+            Expanded(child: _buildContent()),
             if (_isInitialized) _buildControls(),
           ],
         ),
@@ -101,13 +100,14 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
           IconButton(
             icon: const Icon(Icons.check_circle, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pop();
-              Get.snackbar(
-                'Saved',
-                'Video saved successfully',
-                snackPosition: SnackPosition.BOTTOM,
-                duration: const Duration(seconds: 2),
-              );
+              // Navigator.of(context).pop();
+              Navigator.pushNamed(context, AppRoutes.editVideoPage);
+              // Get.snackbar(
+              //   'Saved',
+              //   'Video saved successfully',
+              //   snackPosition: SnackPosition.BOTTOM,
+              //   duration: const Duration(seconds: 2),
+              // );
             },
           ),
         ],
@@ -121,7 +121,11 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 64, color: Colors.white.withOpacity(0.6)),
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.white.withOpacity(0.6),
+            ),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
@@ -131,7 +135,10 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Go Back', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Go Back',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -159,10 +166,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Colors.transparent,
-            Colors.black.withOpacity(0.6),
-          ],
+          colors: [Colors.transparent, Colors.black.withOpacity(0.6)],
         ),
       ),
       child: Row(
@@ -180,7 +184,9 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
               });
             },
             icon: Icon(
-              _videoController!.value.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+              _videoController!.value.isPlaying
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_filled,
               color: Colors.white,
               size: 56,
             ),

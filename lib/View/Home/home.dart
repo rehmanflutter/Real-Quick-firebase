@@ -89,7 +89,7 @@ class HomePage extends StatelessWidget {
                   children: [
                     CustomContainer(
                       onTap: () {
-                        videoRecordController.pickMultipleVideos();
+                        videoRecordController.pickMultipleVideos(context);
                       },
                       circular: 18,
                       borderCol: Colors.black12,
@@ -207,29 +207,27 @@ class HomePage extends StatelessWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.only(top: 10),
-                              child:
-                              GestureDetector(
+                              child: GestureDetector(
                                 onTap: () {
                                   // Call from anywhere with context
-VideoOptionsBottomSheet.show(
-  context: context,
-  onEdit: () {
-    print('Edit clicked');
-  },
-  onExport: () {
-    print('Export clicked');
-  },
-  onRename: () {
-    print('Rename clicked');
-  },
-  onDelete: () {
-    print('Delete clicked');
-  },
-);
+                                  VideoOptionsBottomSheet.show(
+                                    context: context,
+                                    onEdit: () {
+                                      print('Edit clicked');
+                                    },
+                                    onExport: () {
+                                      print('Export clicked');
+                                    },
+                                    onRename: () {
+                                      print('Rename clicked');
+                                    },
+                                    onDelete: () {
+                                      print('Delete clicked');
+                                    },
+                                  );
                                 },
-                                child:   SvgPicture.asset(AppImages.line),
-                              )
-                             
+                                child: SvgPicture.asset(AppImages.line),
+                              ),
                             ),
                           ],
                         ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:camera/camera.dart';
+import 'package:e_learning/Routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:e_learning/View/Home/widgets/vide_preview_page.dart';
 import 'package:flutter/scheduler.dart';
@@ -42,8 +43,9 @@ class VideoCameraController extends GetxController {
     _recordingTimer?.cancel();
     recordingDuration.value = Duration.zero;
     _recordingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      recordingDuration.value =
-          Duration(seconds: recordingDuration.value.inSeconds + 1);
+      recordingDuration.value = Duration(
+        seconds: recordingDuration.value.inSeconds + 1,
+      );
     });
   }
 
@@ -89,7 +91,11 @@ class VideoCameraController extends GetxController {
 
       cameras = await availableCameras();
       if (cameras == null || cameras!.isEmpty) {
-        Get.snackbar('Error', 'No cameras available.', snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar(
+          'Error',
+          'No cameras available.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
         return;
       }
 
@@ -121,7 +127,8 @@ class VideoCameraController extends GetxController {
   }
 
   Future<void> startRecording() async {
-    if (cameraController == null || !cameraController!.value.isInitialized) return;
+    if (cameraController == null || !cameraController!.value.isInitialized)
+      return;
     if (isRecording.value) return;
 
     try {
@@ -130,7 +137,11 @@ class VideoCameraController extends GetxController {
       showNextButton.value = false;
       _startRecordingTimer();
     } catch (e) {
-      Get.snackbar('Error', 'Could not start recording.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Error',
+        'Could not start recording.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 
@@ -151,7 +162,11 @@ class VideoCameraController extends GetxController {
     } catch (e) {
       isRecording.value = false;
       _stopRecordingTimer();
-      Get.snackbar('Error', 'Failed to save video.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Error',
+        'Failed to save video.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 
@@ -180,7 +195,9 @@ class VideoCameraController extends GetxController {
     if (cameras == null || cameras!.length < 2) return;
 
     try {
-      final current = cameraController?.description.lensDirection ?? CameraLensDirection.back;
+      final current =
+          cameraController?.description.lensDirection ??
+          CameraLensDirection.back;
       final next = current == CameraLensDirection.back
           ? CameraLensDirection.front
           : CameraLensDirection.back;
@@ -202,17 +219,16 @@ class VideoCameraController extends GetxController {
     super.onClose();
   }
 
-
   ////////////////////////
   ///
-  /// 
-  ///            
   ///
   ///
   ///
-  
- final ImagePicker _picker = ImagePicker();
-  
+  ///
+  ///
+
+  final ImagePicker _picker = ImagePicker();
+
   var selectedVideos = <XFile>[].obs;
   var isLoading = false.obs;
 
@@ -223,7 +239,7 @@ class VideoCameraController extends GetxController {
 
       // Request permission
       final status = await Permission.photos.request();
-      
+
       if (!status.isGranted) {
         Get.snackbar(
           'Permission Denied',
@@ -266,13 +282,13 @@ class VideoCameraController extends GetxController {
   }
 
   // Pick multiple videos
-  Future<void> pickMultipleVideos() async {
+  Future<void> pickMultipleVideos(BuildContext context) async {
     try {
       isLoading.value = true;
 
       // Request permission
       final status = await Permission.photos.request();
-      
+
       if (!status.isGranted) {
         Get.snackbar(
           'Permission Denied',
@@ -295,14 +311,15 @@ class VideoCameraController extends GetxController {
       if (videos.isNotEmpty) {
         // Filter only videos (in case images are selected)
         for (var file in videos) {
-          if (file.path.endsWith('.mp4') || 
-              file.path.endsWith('.mov') || 
+          if (file.path.endsWith('.mp4') ||
+              file.path.endsWith('.mov') ||
               file.path.endsWith('.avi') ||
               file.path.endsWith('.mkv')) {
             selectedVideos.add(file);
           }
         }
 
+        Navigator.pushNamed(context, AppRoutes.editVideoPage);
         Get.snackbar(
           'Success',
           '${videos.length} video(s) selected',
@@ -349,10 +366,7 @@ class VideoCameraController extends GetxController {
     final mb = bytes / (1024 * 1024);
     return '${mb.toStringAsFixed(2)} MB';
   }
-
 }
-
-
 
 ///////
 ///
@@ -360,6 +374,4 @@ class VideoCameraController extends GetxController {
 ///
 ///
 
-class VideoPickerController extends GetxController {
- 
-}
+class VideoPickerController extends GetxController {}
