@@ -62,9 +62,14 @@ class AppImages {
   static String audiocontainer = '${imagesPath}audiocontainer.svg';
   static String add_caption = '${imagesPath}add_caption.png';
   static String horizantalVideo = '${imagesPath}horizantalVideo.svg';
-  // static String calendaricon = '${imagesPath}calendaricn.svg';
-  // static String body = '${imagesPath}body.png';
-  // static String weightscale = '${imagesPath}weightscale.svg';
+  static String symboldeteled = '${imagesPath}symboldeteled.svg';
+  static String groupsound = '${imagesPath}Ggroupsound.svg';
+  static String addVideo = '${imagesPath}addVideo.svg'; // new not add
+  //
+
+  static String tick = '${imagesPath}tick.svg';
+  static String select_color = '${imagesPath}select_color.svg';
+  static String circle_cross = '${imagesPath}circle_cross.svg';
   // static String heart = '${imagesPath}heart.svg';
   // static String tutorialprogress = '${imagesPath}tutorialprogress.svg';
   // static String sitting = '${imagesPath}sitting.svg';

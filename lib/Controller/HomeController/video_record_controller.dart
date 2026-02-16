@@ -309,14 +309,15 @@ class VideoCameraController extends GetxController {
       );
 
       if (videos.isNotEmpty) {
-        // Filter only videos (in case images are selected)
         for (var file in videos) {
-          if (file.path.endsWith('.mp4') ||
-              file.path.endsWith('.mov') ||
-              file.path.endsWith('.avi') ||
-              file.path.endsWith('.mkv')) {
-            selectedVideos.add(file);
-          }
+          final path = file.path;
+          if (path.isEmpty) continue;
+          final mime = file.mimeType ?? '';
+          final lower = path.toLowerCase();
+          final isVideo = mime.startsWith('video/') ||
+              lower.endsWith('.mp4') || lower.endsWith('.mov') ||
+              lower.endsWith('.avi') || lower.endsWith('.mkv') || lower.endsWith('.m4v');
+          if (isVideo) selectedVideos.add(file);
         }
 
         Navigator.pushNamed(context, AppRoutes.editVideoPage);

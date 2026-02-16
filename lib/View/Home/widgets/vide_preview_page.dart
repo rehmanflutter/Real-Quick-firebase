@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:e_learning/Controller/HomeController/edit_video_page_controller.dart';
 import 'package:e_learning/Routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -100,14 +101,8 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
           IconButton(
             icon: const Icon(Icons.check_circle, color: Colors.white),
             onPressed: () {
-              // Navigator.of(context).pop();
+              Get.put(EditVideoPageController()).addVideoFromRecording(widget.videoPath);
               Navigator.pushNamed(context, AppRoutes.editVideoPage);
-              // Get.snackbar(
-              //   'Saved',
-              //   'Video saved successfully',
-              //   snackPosition: SnackPosition.BOTTOM,
-              //   duration: const Duration(seconds: 2),
-              // );
             },
           ),
         ],
