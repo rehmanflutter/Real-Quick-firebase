@@ -1,3 +1,4 @@
+import 'package:e_learning/View/Audio/aI_voiceover.dart';
 import 'package:e_learning/View/Auth/forget_password.dart';
 import 'package:e_learning/View/Auth/sign_in.dart';
 import 'package:e_learning/View/Auth/sign_up.dart';
@@ -23,7 +24,7 @@ class AppRoutes {
   static const String editVideoPage = '/EditVideoPage';
   static const String videoExport = '/VideoExport';
   static const String editStyle = '/EditStyle';
-  // static const String myPerformance = '/MyPerformance';
+  static const String aIVoiceover = '/AIVoiceover';
   // static const String profileScreen = '/ProfileScreen';
   // static const String createWorkoutChatPage = '/CreateWorkoutChatPage';
   // static const String signUpPage = '/SignUpPage';
@@ -44,7 +45,7 @@ class AppRoutes {
     editVideoPage: (_) => EditVideoPage(),
     videoExport: (_) => VideoExport(),
     editStyle: (_) => EditStyle(),
-    // myPerformance: (_) => MyPerformance(),
+    aIVoiceover: (_) => AIVoiceover(),
     // profileScreen: (_) => ProfileScreen(),
     // createWorkoutChatPage: (_) => CreateWorkoutChatPage(),
     // forgetPassword: (_) => ForgetPassword(), ////

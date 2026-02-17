@@ -1,9 +1,9 @@
-import 'package:e_learning/core/common/app_text.dart';
+import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
-import 'package:e_learning/core/common/widgets/custom_Button.dart';
 import 'package:e_learning/core/common/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 class DeleteConfirmationBottomSheet extends StatelessWidget {
   final VoidCallback? onDelete;
@@ -15,29 +15,30 @@ class DeleteConfirmationBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassContainer(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Delete icon
-            SvgPicture.asset(AppImages.symboldeteled),
-            const SizedBox(height: 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Delete icon
+          2.h.height,
+          SvgPicture.asset(AppImages.symboldeteled),
+          const SizedBox(height: 20),
 
-            // Confirmation text
-            const CustomTextWidget(
-              title: 'Are you sure you want to delete this video.',
-
+          // Confirmation text
+          const Text(
+            'Are you sure you want to delete this video.',
+            style: TextStyle(
               color: Colors.white,
               fontSize: 16,
               fontWeight: FontWeight.w400,
-
-              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
 
-            // Action buttons
-            Row(
+          // Action buttons
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 5.w),
+            child: Row(
               children: [
                 // NO button
                 Expanded(
@@ -68,49 +69,55 @@ class DeleteConfirmationBottomSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
 
+                // Yes button
                 Expanded(
-                  child: MainCustomButton(
-                    title: 'Yes',
-                    onTap: () {
+                  child: ElevatedButton(
+                    onPressed: () {
                       Navigator.pop(context);
                       onDelete?.call();
                     },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFF6B35),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
-
-                // Yes button
-                // Expanded(
-                //   child: ElevatedButton(
-                //     onPressed: () {
-                //       Navigator.pop(context);
-                //       onDelete?.call();
-                //     },
-                //     style: ElevatedButton.styleFrom(
-                //       backgroundColor: const Color(0xFFFF6B35),
-                //       foregroundColor: Colors.white,
-                //       elevation: 0,
-                //       shape: RoundedRectangleBorder(
-                //         borderRadius: BorderRadius.circular(30),
-                //       ),
-                //       padding: const EdgeInsets.symmetric(vertical: 16),
-                //     ),
-                //     child: const Text(
-                //       'Yes',
-                //       style: TextStyle(
-                //         fontSize: 16,
-                //         fontWeight: FontWeight.w600,
-                //       ),
-                //     ),
-                //   ),
-                // ),
               ],
             ),
-            const SizedBox(height: 8),
-          ],
-        ),
+          ),
+          3.h.height,
+        ],
       ),
     );
   }
 }
 
 // Usage example:
+// void showDeleteConfirmation(BuildContext context) {
+//   showModalBottomSheet(
+//     context: context,
+//     backgroundColor: Colors.transparent,
+//     builder: (context) => DeleteConfirmationBottomSheet(
+//       onDelete: () {
+//         // Handle delete action
+//         print('Video deleted');
+//       },
+//       onCancel: () {
+//         // Handle cancel action
+//         print('Delete cancelled');
+//       },
+//     ),
+//   );
+// }

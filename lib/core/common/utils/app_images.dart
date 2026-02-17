@@ -113,6 +113,9 @@ class AppImages {
   static String empty_Checkbox = '${imagesPath}empty_Checkbox.svg';
   // static String edit_1 = '${imagesPath}edit_1.svg';
   static String edit_2 = '${imagesPath}edit_2.svg';
-  // static String profile_edit = '${imagesPath}profile_edit.svg';
+  static String verticalDivider = '${imagesPath}verticalDivider.svg';
+  static String voiceFilter = '${imagesPath}voiceFilter.svg';
+  static String searchIcon = '${imagesPath}searchIcon.svg';
+  static String ways = '${imagesPath}ways.png';
   // static String upgrade_plan = '${imagesPath}upgrade_plan.svg';
 }

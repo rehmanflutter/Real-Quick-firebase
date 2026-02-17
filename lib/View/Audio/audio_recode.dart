@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 class AudioRecorderBottomSheet extends StatefulWidget {
-  final VoidCallback? onConfirm;
+  final void Function(String? path)? onConfirm;
   final VoidCallback? onCancel;
   final VoidCallback? onReset;
 
@@ -21,9 +21,8 @@ class AudioRecorderBottomSheet extends StatefulWidget {
 class _AudioRecorderBottomSheetState extends State<AudioRecorderBottomSheet>
     with TickerProviderStateMixin {
   late AnimationController _waveController;
-  int _seconds = 30;
+  int _seconds = 0;
 
-  // Simulated waveform bar heights
   final List<double> _barHeights = List.generate(
     40,
     (i) => 0.2 + Random().nextDouble() * 0.8,
@@ -97,7 +96,7 @@ class _AudioRecorderBottomSheetState extends State<AudioRecorderBottomSheet>
                 backgroundColor: const Color(0xFF3A3A3C),
                 onTap: () {
                   Navigator.pop(context);
-                  widget.onConfirm?.call();
+                  widget.onConfirm?.call(null);
                 },
               ),
             ],

@@ -1,5 +1,7 @@
 import 'dart:io';
-import 'package:e_learning/Controller/AudioController/audios_controller.dart';
+import 'dart:typed_data';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:e_learning/Controller/HomeController/edit_video_page_controller.dart';
 import 'package:e_learning/Routes/app_routes.dart';
 import 'package:e_learning/View/Audio/audio_recode.dart';
@@ -26,16 +28,31 @@ class EditVideoPage extends StatefulWidget {
 
 class _EditVideoPageState extends State<EditVideoPage> {
   final controller = Get.put(EditVideoPageController());
-  final audioController = Get.put(AudiosController());
 
   VideoPlayerController? _videoController;
+  AudioPlayer? _audioPlayer;
   String? _loadedPath;
   bool _autoPlayNext = false;
+
   @override
   void dispose() {
     _videoController?.removeListener(_onVideoPositionChanged);
     _videoController?.dispose();
+    _audioPlayer?.dispose();
     super.dispose();
+  }
+
+  void _playSelectedAudio() {
+    final path = controller.selectedAudioPath;
+    if (path == null || !File(path).existsSync()) return;
+    _videoController?.pause();
+    _audioPlayer ??= AudioPlayer();
+    _audioPlayer!.stop();
+    _audioPlayer!.play(DeviceFileSource(path));
+  }
+
+  void _stopAudio() {
+    _audioPlayer?.stop();
   }
 
   String? _normalizePath(String? p) {
@@ -244,51 +261,68 @@ class _EditVideoPageState extends State<EditVideoPage> {
                             itemBuilder: (context, index) {
                               if (index == 0) {
                                 return GestureDetector(
-                                  onTap: () =>
-                                      controller.addMultipleVideosFromGallery(),
-                                  child: CustomContainer(
-                                    width: 10.w,
+                                  onTap: () async {
+                                    await controller
+                                        .addMultipleVideosFromGallery();
+                                    if (mounted) setState(() {});
+                                  },
+                                  child: Container(
+                                    width: 12.w,
                                     height: 4.h,
-                                    imageDecoration: DecorationImage(
-                                      image: AssetImage(AppImages.add_caption),
-                                      fit: BoxFit.fill,
+                                    margin: EdgeInsets.only(right: 1.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.orange.withOpacity(0.3),
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
+                                    child: Icon(Icons.add, color: Colors.white),
                                   ),
+
+                                  //  Container(
+                                  //   // width: 10.w,
+                                  //   // height: 4.h,
+                                  //   child: SvgPicture.asset(
+                                  //     AppImages.addVideo,
+                                  //     fit: BoxFit.cover,
+                                  //     // width: 10.w,
+                                  //     // height: 4.h,
+                                  //   ),
+                                  // ),
                                 );
                               }
                               final videoIndex = index - 1;
                               final isSelected =
+                                  controller.lastSelectedSection.value ==
+                                      'video' &&
                                   controller.selectedIndex.value == videoIndex;
                               return GestureDetector(
-                                onTap: () => controller.selectVideo(videoIndex),
+                                onTap: () {
+                                  controller.selectVideo(videoIndex);
+                                  _stopAudio();
+                                  setState(() {});
+                                },
                                 onLongPress: () =>
                                     _showVideoOptions(videoIndex),
                                 child: Container(
                                   margin: EdgeInsets.only(right: 1.w),
-                                  width: 10.w,
+                                  width: 58.w,
                                   height: 4.h,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? AppColors.primaryColor
-                                          : Colors.transparent,
-                                      width: 2,
-                                    ),
+                                    border: isSelected
+                                        ? Border.all(
+                                            color: AppColors.primaryColor,
+                                            width: 2,
+                                          )
+                                        : null,
                                   ),
                                   child: Stack(
+                                    fit: StackFit.expand,
                                     children: [
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(2),
-                                        child: CustomContainer(
-                                          width: 10.w,
-                                          height: 4.h,
-                                          imageDecoration: DecorationImage(
-                                            image: AssetImage(
-                                              AppImages.add_caption,
-                                            ),
-                                            fit: BoxFit.fill,
-                                          ),
+                                        child: _VideoThumbnailTile(
+                                          videoPath:
+                                              controller.videoPaths[videoIndex],
                                         ),
                                       ),
                                       if (isSelected)
@@ -318,12 +352,86 @@ class _EditVideoPageState extends State<EditVideoPage> {
                       ),
                       1.h.height,
                       CustomContainer(
-                        // color: Colors.amber,
                         width: 90.w,
                         height: 4.h,
                         imageDecoration: DecorationImage(
                           image: AssetImage(AppImages.addAudio),
                           fit: BoxFit.fill,
+                        ),
+                        child: Obx(
+                          () => ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: controller.audioPaths.length + 1,
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return GestureDetector(
+                                  onTap: () => _showAddAudioOptions(context),
+                                  child: Container(
+                                    width: 12.w,
+                                    height: 4.h,
+                                    margin: EdgeInsets.only(right: 1.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.orange.withOpacity(0.3),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Icon(Icons.add, color: Colors.white),
+                                  ),
+                                );
+                              }
+                              final audioIndex = index - 1;
+                              final isSelected =
+                                  controller.lastSelectedSection.value ==
+                                      'audio' &&
+                                  controller.selectedAudioIndex.value ==
+                                      audioIndex;
+                              return GestureDetector(
+                                onTap: () {
+                                  controller.selectAudio(audioIndex);
+                                  _playSelectedAudio();
+                                  setState(() {});
+                                },
+                                onLongPress: () =>
+                                    _showAudioOptions(audioIndex),
+                                child: Container(
+                                  margin: EdgeInsets.only(right: 1.w),
+                                  width: 58.w,
+                                  height: 4.h,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF2D2D2D),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: isSelected
+                                        ? Border.all(
+                                            color: AppColors.primaryColor,
+                                            width: 2,
+                                          )
+                                        : null,
+                                  ),
+                                  child: Stack(
+                                    children: [
+                                      _AudioWaveformPreview(),
+                                      if (isSelected)
+                                        Positioned(
+                                          bottom: 2,
+                                          right: 2,
+                                          child: Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryColor,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 1,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ),
                       1.h.height,
@@ -438,18 +546,31 @@ class _EditVideoPageState extends State<EditVideoPage> {
         }
       });
     } else if (title == 'Delete') {
-      if (controller.videoPaths.isEmpty) {
-        Get.snackbar(
-          'No Video',
-          'Add a video first',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
+      if (controller.lastSelectedSection.value == 'audio') {
+        if (controller.audioPaths.isEmpty) {
+          Get.snackbar(
+            'No Audio',
+            'Add audio first',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          return;
+        }
+        _showAudioDeleteConfirmation(controller.selectedAudioIndex.value);
+      } else {
+        if (controller.videoPaths.isEmpty) {
+          Get.snackbar(
+            'No Video',
+            'Add a video first',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          return;
+        }
+        _showDeleteConfirmation(controller.selectedIndex.value);
       }
-      _showDeleteConfirmation(controller.selectedIndex.value);
     } else if (title == 'Import') {
-      // controller.addMultipleVideosFromGallery();
-      audioController.pickAudio();
+      controller.addMultipleAudiosFromGallery();
+    } else if (title == 'Audio') {
+      _showAddAudioOptions(context);
     } else if (title == 'Captions') {
       showModalBottomSheet(
         context: context,
@@ -459,16 +580,9 @@ class _EditVideoPageState extends State<EditVideoPage> {
         },
       );
     } else if (title == 'Record') {
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (_) => AudioRecorderBottomSheet(
-          onConfirm: () => debugPrint('Recording confirmed'),
-          onCancel: () => debugPrint('Recording cancelled'),
-          onReset: () => debugPrint('Recording reset'),
-        ),
-      );
+      _showAudioRecorder(context);
+    } else if (title == 'AI voiceover') {
+      Navigator.pushNamed(context, AppRoutes.aIVoiceover);
     } else {
       Get.snackbar(title, 'Coming soon', snackPosition: SnackPosition.BOTTOM);
     }
@@ -538,13 +652,82 @@ class _EditVideoPageState extends State<EditVideoPage> {
     );
   }
 
-  void _showDeleteConfirmation(int index) {
+  void _showAddAudioOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        padding: EdgeInsets.all(4.w),
+        decoration: BoxDecoration(
+          color: AppColors.black,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.mic, color: Colors.white),
+              title: Text(
+                'Record Audio',
+                style: TextStyle(color: Colors.white),
+              ),
+              onTap: () {
+                Get.back();
+                _showAudioRecorder(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.folder_open, color: Colors.white),
+              title: Text(
+                'Pick from Gallery',
+                style: TextStyle(color: Colors.white),
+              ),
+              onTap: () async {
+                Get.back();
+                await controller.addMultipleAudiosFromGallery();
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAudioOptions(int index) {
+    Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.all(4.w),
+        decoration: BoxDecoration(
+          color: AppColors.black,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.delete, color: Colors.red),
+              title: Text('Remove', style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Get.back();
+                _showAudioDeleteConfirmation(index);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAudioDeleteConfirmation(int index) {
     Get.bottomSheet(
       DeleteConfirmationBottomSheet(
         onDelete: () {
-          if (index >= 0 && index < controller.videoPaths.length) {
-            controller.removeVideoAt(index);
-            _loadSelectedVideo();
+          if (index >= 0 && index < controller.audioPaths.length) {
+            _stopAudio();
+            controller.removeAudioAt(index);
+            controller.lastSelectedSection.value = 'video';
+            setState(() {});
           }
         },
         onCancel: () {},
@@ -552,6 +735,139 @@ class _EditVideoPageState extends State<EditVideoPage> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
     );
+  }
+
+  void _showAudioRecorder(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => AudioRecorderBottomSheet(
+        onConfirm: (path) async {
+          if (path != null && path.isNotEmpty) {
+            controller.addAudioFromRecording(path);
+          } else {
+            await controller.addMultipleAudiosFromGallery();
+          }
+          if (mounted) setState(() {});
+        },
+        onCancel: () => Get.back(),
+        onReset: () {},
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(int index) {
+    Get.bottomSheet(
+      DeleteConfirmationBottomSheet(
+        onDelete: () {
+          if (index >= 0 && index < controller.videoPaths.length) {
+            controller.removeVideoAt(index);
+            _loadSelectedVideo();
+            setState(() {});
+          }
+        },
+        onCancel: () {},
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
+  }
+}
+
+class _VideoThumbnailTile extends StatefulWidget {
+  final String videoPath;
+
+  const _VideoThumbnailTile({required this.videoPath});
+
+  @override
+  State<_VideoThumbnailTile> createState() => _VideoThumbnailTileState();
+}
+
+class _VideoThumbnailTileState extends State<_VideoThumbnailTile> {
+  Uint8List? _thumbData;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThumb();
+  }
+
+  @override
+  void didUpdateWidget(_VideoThumbnailTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoPath != widget.videoPath) _loadThumb();
+  }
+
+  Future<void> _loadThumb() async {
+    if (widget.videoPath.isEmpty || !File(widget.videoPath).existsSync())
+      return;
+    try {
+      final data = await VideoThumbnail.thumbnailData(
+        video: widget.videoPath,
+        maxWidth: 256,
+        quality: 50,
+        timeMs: 0,
+      );
+      if (mounted && data.isNotEmpty) setState(() => _thumbData = data);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_thumbData != null) {
+      return Image.memory(_thumbData!, fit: BoxFit.cover);
+    }
+    return Container(
+      color: Colors.grey.shade800,
+      child: Icon(Icons.videocam, color: Colors.grey.shade600, size: 24),
+    );
+  }
+}
+
+class _AudioWaveformPreview extends StatelessWidget {
+  // static final List<double> _heights = List.generate(
+  //   12,
+  //   (i) => 0.3 + (i % 5) * 0.15,
+  // );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 0.5),
+      width: 100.w,
+      height: 4.h,
+      decoration: BoxDecoration(
+        // color: AppColors.orange,
+        image: DecorationImage(
+          image: AssetImage(AppImages.ways),
+          fit: BoxFit.cover,
+        ),
+        borderRadius: BorderRadius.circular(1),
+      ),
+    );
+
+    // Center(
+    //   child: Row(
+    //     mainAxisAlignment: MainAxisAlignment.center,
+    //     crossAxisAlignment: CrossAxisAlignment.center,
+    //     children: List.generate(_heights.length, (i) {
+    //       return Container(
+    //         margin: EdgeInsets.symmetric(horizontal: 0.5),
+    //         width: 1.5,
+    //         height: 8 * _heights[i],
+    //         decoration: BoxDecoration(
+    //           color: AppColors.orange,
+    //           image: DecorationImage(
+    //             image: AssetImage(AppImages.ways),
+    //             fit: BoxFit.cover,
+    //           ),
+    //           borderRadius: BorderRadius.circular(1),
+    //         ),
+    //       );
+    //     }),
+    //   ),
+    // );
   }
 }
 
