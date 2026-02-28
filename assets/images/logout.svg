@@ -1,0 +1,30 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-10" y="-10" width="52" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(5px);clip-path:url(#bgblur_0_687_907_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter0_ii_687_907)" data-figma-bg-blur-radius="10">
+<rect x="0.375" y="0.375" width="31.25" height="31.25" rx="15.625" stroke="url(#paint0_linear_687_907)" stroke-width="0.75"/>
+<path d="M9.616 24C9.15533 24 8.771 23.846 8.463 23.538C8.155 23.23 8.00067 22.8453 8 22.384V9.616C8 9.15533 8.15433 8.771 8.463 8.463C8.77167 8.155 9.156 8.00067 9.616 8H16.019V9H9.616C9.462 9 9.32067 9.064 9.192 9.192C9.06333 9.32 8.99933 9.46133 9 9.616V22.385C9 22.5383 9.064 22.6793 9.192 22.808C9.32 22.9367 9.461 23.0007 9.615 23H16.019V24H9.616ZM20.462 19.539L19.76 18.819L22.079 16.5H13.192V15.5H22.079L19.759 13.18L20.461 12.462L24 16L20.462 19.539Z" fill="#272727" fill-opacity="0.5"/>
+</g>
+<defs>
+<filter id="filter0_ii_687_907" x="-10" y="-10" width="52" height="52" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_687_907"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="effect1_innerShadow_687_907" result="effect2_innerShadow_687_907"/>
+</filter>
+<clipPath id="bgblur_0_687_907_clip_path" transform="translate(10 10)"><rect width="32" height="32" rx="16"/>
+</clipPath><linearGradient id="paint0_linear_687_907" x1="31.8936" y1="3.40719e-06" x2="-4.86205" y2="7.20842" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6D6D6D" stop-opacity="0.1"/>
+<stop offset="0.5" stop-color="#6D6D6D"/>
+<stop offset="0.975962" stop-color="#6D6D6D" stop-opacity="0.1"/>
+</linearGradient>
+</defs>
+</svg>

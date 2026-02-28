@@ -3,7 +3,7 @@ import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/utils.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class CaptionTextField extends StatelessWidget {
@@ -53,6 +53,25 @@ class CaptionTextField extends StatelessWidget {
     }
   }
 
+  TextStyle _getFontStyle(String fontFamily) {
+    switch (fontFamily) {
+      case 'Poppins':
+        return GoogleFonts.poppins();
+      case 'PlayfairDisplay':
+        return GoogleFonts.playfairDisplay();
+      case 'Oswald':
+        return GoogleFonts.oswald();
+      case 'BebasNeue':
+        return GoogleFonts.bebasNeue();
+      case 'Pacifico':
+        return GoogleFonts.pacifico();
+      case 'DancingScript':
+        return GoogleFonts.dancingScript();
+      default:
+        return GoogleFonts.roboto();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -63,11 +82,8 @@ class CaptionTextField extends StatelessWidget {
           selectionHandleColor: AppColors.primaryColor,
         ),
       ),
-      child: TextField(
-        controller: controller,
-        maxLines: maxLines ?? 1,
-        cursorColor: AppColors.primaryColor,
-        style: TextStyle(
+      child: Obx(() {
+        final baseStyle = TextStyle(
           fontSize: videoCaptionController.textSize.value,
           color: videoCaptionController.selectedColor.value.withOpacity(
             videoCaptionController.opacity.value,
@@ -75,7 +91,13 @@ class CaptionTextField extends StatelessWidget {
           fontWeight: _getFontWeight(
             videoCaptionController.selectedWeight.value,
           ),
-        ),
+        );
+        final fontStyle = _getFontStyle(videoCaptionController.selectedFontFamily);
+        return TextField(
+          controller: controller,
+          maxLines: maxLines ?? 1,
+          cursorColor: AppColors.primaryColor,
+          style: fontStyle.merge(baseStyle),
         decoration: InputDecoration(
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4.w),
@@ -112,7 +134,8 @@ class CaptionTextField extends StatelessWidget {
                   ),
                 ),
         ),
-      ),
+        );
+      }),
     );
   }
 }

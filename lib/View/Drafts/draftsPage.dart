@@ -1,9 +1,10 @@
 import 'package:e_learning/Controller/HomeController/drafts_controller.dart';
+import 'package:e_learning/Routes/app_routes.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
-import 'package:e_learning/core/common/widgets/custamContainer.dart';
+import 'package:e_learning/core/common/widgets/video_thumbnail_image.dart';
 import 'package:e_learning/core/common/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -39,78 +40,115 @@ class DraftsPage extends StatelessWidget {
                       ),
                       3.h.height,
                       Expanded(
-                        child: ListView.builder(
-                          itemCount: 7,
-                          padding: EdgeInsets.all(0),
-                          itemBuilder: (context, index) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  CustomContainer(
-                                    height: 9.h,
-                                    circular: 11,
-                                    width: 25.w,
-                                    imageDecoration: DecorationImage(
-                                      image: AssetImage(AppImages.imagedame),
-                                    ),
-                                  ),
-                                  2.w.width,
-                                  Container(
-                                    width: 42.w,
-                                    margin: EdgeInsets.only(top: 6),
-                                    // color: Colors.amber,
-                                    child: CustomTextWidget(title: '1 day ago'),
-                                  ),
-
-                                  PopupMenuButton<String>(
-                                    color: Color(0xfffef1e8),
-                                    borderRadius: BorderRadius.circular(30),
-                                    padding: EdgeInsetsGeometry.all(0),
-                                    icon: SvgPicture.asset(
-                                      AppImages.line,
-                                      color: AppColors.black54,
-                                    ),
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        // controller.editDraft(draft.id);
-                                      } else if (value == 'delete') {}
+                        child: Obx(() {
+                          if (controller.isLoading.value) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          final list = controller.draftsList;
+                          if (list.isEmpty) {
+                            return Center(
+                              child: CustomTextWidget(
+                                title: 'No drafts yet.\nStart editing a video and press back to save as draft.',
+                                color: AppColors.black54,
+                                fontSize: 14,
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          }
+                          return RefreshIndicator(
+                            onRefresh: () => controller.refresh(),
+                            child: ListView.builder(
+                              padding: EdgeInsets.all(0),
+                              itemCount: list.length,
+                              itemBuilder: (context, index) {
+                                final draft = list[index];
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: InkWell(
+                                    onTap: () {
+                                      Get.toNamed(
+                                        AppRoutes.editVideoPage,
+                                        arguments: draft,
+                                      );
                                     },
-                                    itemBuilder: (BuildContext context) => [
-                                      PopupMenuItem<String>(
-                                        value: 'edit',
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 10,
-                                          ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
                                           child: Row(
                                             children: [
-                                              SvgPicture.asset(AppImages.edit),
-                                              SizedBox(width: 20),
-                                              CustomTextWidget(title: 'Edit'),
-                                              20.width,
+                                              SizedBox(
+                                                width: 25.w,
+                                                height: 9.h,
+                                                child: VideoThumbnailImage(
+                                                  thumbnailFilePath: draft.thumbnailPath,
+                                                  videoPath: draft.videoPaths.isNotEmpty
+                                                      ? draft.videoPaths.first
+                                                      : null,
+                                                  width: 25.w,
+                                                  height: 9.h,
+                                                  fit: BoxFit.cover,
+                                                  borderRadius: BorderRadius.circular(11),
+                                                ),
+                                              ),
+                                              2.w.width,
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    CustomTextWidget(
+                                                      title: draft.title,
+                                                      color: Color(0xff272727),
+                                                      maxLines: 1,
+                                                    ),
+                                                    CustomTextWidget(
+                                                      title: draft.dateFormatted,
+                                                      color: AppColors.black54,
+                                                      fontSize: 12,
+                                                    ),
+                                                    if (draft.compositionSummary.isNotEmpty)
+                                                      CustomTextWidget(
+                                                        title: draft.compositionSummary,
+                                                        color: AppColors.black54,
+                                                        fontSize: 11,
+                                                        maxLines: 1,
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
                                             ],
                                           ),
                                         ),
-                                      ),
-                                      PopupMenuItem<String>(
-                                        value: 'delete',
-                                        child: Row(
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
-                                            SvgPicture.asset(AppImages.deleted),
-                                            SizedBox(width: 8),
-                                            CustomTextWidget(title: '  Delete'),
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 10),
+                                              child: SvgPicture.asset(
+                                                AppImages.line,
+                                                color: AppColors.black54,
+                                              ),
+                                            ),
+                                            2.h.height,
+                                            IconButton(
+                                              icon: const Icon(Icons.delete_outline, size: 20),
+                                              onPressed: () => controller.deleteDraft(draft.id),
+                                            ),
                                           ],
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                                );
+                              },
+                            ),
+                          );
+                        }),
                       ),
                     ],
                   ),
@@ -122,46 +160,4 @@ class DraftsPage extends StatelessWidget {
       ],
     );
   }
-
-  //   void _showDeleteDialog(
-  //     BuildContext context,
-  //     DraftsController controller,
-  //     String draftId,
-  //   ) {
-  //     Get.dialog(
-  //       AlertDialog(
-  //         title: const CustomTextWidget(
-  //           title: 'Delete Draft',
-  //           fontSize: 18,
-  //           fontWeight: FontWeight.w600,
-  //         ),
-  //         content: const CustomTextWidget(
-  //           title: 'Are you sure you want to delete this draft?',
-  //           fontSize: 14,
-  //         ),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Get.back(),
-  //             child: const CustomTextWidget(
-  //               title: 'Cancel',
-  //               fontSize: 14,
-  //               color: Colors.black54,
-  //             ),
-  //           ),
-  //           TextButton(
-  //             onPressed: () {
-  //               controller.deleteDraft(draftId);
-  //               Get.back();
-  //             },
-  //             child: const CustomTextWidget(
-  //               title: 'Delete',
-  //               fontSize: 14,
-  //               color: Colors.red,
-  //               fontWeight: FontWeight.w600,
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     );
-  //   }
 }

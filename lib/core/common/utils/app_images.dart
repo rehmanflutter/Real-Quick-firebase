@@ -106,7 +106,7 @@ class AppImages {
 
   // static String history = '${imagesPath}history.svg';
   // static String backButton = '${imagesPath}back_button.svg';
-  // static String audio = '${imagesPath}audio.svg';
+  static String logout = '${imagesPath}logout.svg';
   static String video = '${imagesPath}video.svg';
   static String caption = '${imagesPath}caption.svg';
   static String checkBox = '${imagesPath}checkBox.svg';

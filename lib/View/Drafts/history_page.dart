@@ -1,33 +1,68 @@
+import 'dart:io';
+import 'package:e_learning/Controller/HomeController/history_controller.dart';
+import 'package:e_learning/Routes/app_routes.dart';
+import 'package:e_learning/View/Drafts/history_video_player.dart';
+import 'package:e_learning/core/common/no_animation_route.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
-import 'package:e_learning/core/common/widgets/custamContainer.dart';
-import 'package:e_learning/core/common/widgets/glass_container.dart';
+import 'package:e_learning/core/common/widgets/video_thumbnail_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
-class HistoryPage extends StatelessWidget {
+/// History page: no animation dependency, safe open to avoid LateInitializationError (_animation).
+class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
+
+  @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  HistoryController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _controller ??= Get.isRegistered<HistoryController>()
+          ? Get.find<HistoryController>()
+          : Get.put(HistoryController(), permanent: true);
+      _controller?.loadHistory();
+      setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      body: CustomContainer(
-        height: double.infinity,
+      body: Container(
         width: double.infinity,
-        imageDecoration: DecorationImage(
-          image: AssetImage(AppImages.background),
-          fit: BoxFit.cover,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(AppImages.background),
+            fit: BoxFit.cover,
+          ),
         ),
-        child: Column(
+        child: _controller == null
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
           children: [
             6.3.h.height,
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 5.w),
-              child: GlassContainer(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  border: Border.all(color: Colors.black12, width: 1.2),
+                  color: Colors.white12,
+                ),
                 child: SizedBox(
                   width: 90.w,
                   height: 90.h,
@@ -43,7 +78,12 @@ class HistoryPage extends StatelessWidget {
                               onTap: () {
                                 Navigator.pop(context);
                               },
-                              child: GlassContainer(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: Colors.black12, width: 1.2),
+                                  color: Colors.white12,
+                                ),
                                 child: Padding(
                                   padding: const EdgeInsets.all(10.0),
                                   child: Icon(
@@ -65,78 +105,158 @@ class HistoryPage extends StatelessWidget {
                         2.h.height,
 
                         Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.all(0),
-                            itemCount: 10,
-                            itemBuilder: (context, index) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
+                          child: Obx(() {
+                            final ctrl = _controller;
+                            if (ctrl == null || ctrl.isLoading.value) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            final list = ctrl.historyVideos;
+                            if (list.isEmpty) {
+                              return Center(
+                                child: CustomTextWidget(
+                                  title: 'No videos yet.\nExport a video to save it here.',
+                                  color: AppColors.black54,
+                                  fontSize: 16,
+                                  textAlign: TextAlign.center,
+                                ),
+                              );
+                            }
+                            return RefreshIndicator(
+                              onRefresh: () => ctrl.refresh(),
+                              child: ListView.builder(
+                              padding: EdgeInsets.all(0),
+                              itemCount: list.length,
+                              itemBuilder: (context, index) {
+                                final video = list[index];
+                                final videoPath = video.localPath;
+                                final hasLocal = videoPath != null && videoPath.isNotEmpty && File(videoPath).existsSync();
+                                final hasUrl = video.downloadUrl.isNotEmpty;
+                                final canOpen = hasLocal || hasUrl;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: InkWell(
+                                    onTap: canOpen
+                                        ? () {
+                                            if (hasLocal) {
+                                              // Same as drafts: open in Edit Video page so user can edit (trim, captions, audio, etc.)
+                                              Get.toNamed(
+                                                AppRoutes.editVideoPage,
+                                                arguments: videoPath,
+                                              );
+                                            } else {
+                                              Navigator.of(context).push(
+                                                NoAnimationPageRoute<void>(
+                                                  settings: RouteSettings(arguments: null),
+                                                  builder: (_) => HistoryVideoPlayer(
+                                                    pathOrUrl: video.downloadUrl,
+                                                    isNetworkUrl: true,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        : () {
+                                            debugPrint('[File not found] Video file may have been moved or deleted.');
+                                          },
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        CustomContainer(
-                                          width: 21.w,
-                                          height: 9.5.h,
-                                          circular: 10,
-                                          imageDecoration: DecorationImage(
-                                            image: AssetImage(
-                                              AppImages.imagedame,
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Stack(
+                                              children: [
+                                                SizedBox(
+                                                  width: 21.w,
+                                                  height: 9.5.h,
+                                                  child: VideoThumbnailImage(
+                                                    imageUrl: video.thumbnailUrl,
+                                                    videoPath: video.localPath,
+                                                    width: 21.w,
+                                                    height: 9.5.h,
+                                                    fit: BoxFit.cover,
+                                                    borderRadius: BorderRadius.circular(10),
+                                                  ),
+                                                ),
+                                                if (canOpen)
+                                                  Positioned.fill(
+                                                    child: Center(
+                                                      child: Icon(
+                                                        Icons.play_circle_fill,
+                                                        color: Colors.white70,
+                                                        size: 8.w,
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                        1.w.width,
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Container(
-                                              child: CustomTextWidget(
-                                                title: 'Henderson Barkor',
-                                                color: Color(0xff272727),
+                                            1.w.width,
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomTextWidget(
+                                                    title: video.title,
+                                                    color: const Color(0xff272727),
+                                                    maxLines: 1,
+                                                  ),
+                                                  CustomTextWidget(
+                                                    title: video.dateFormatted,
+                                                    color: AppColors.black54,
+                                                    fontSize: 12,
+                                                  ),
+                                                  if (video.compositionSummary.isNotEmpty)
+                                                    CustomTextWidget(
+                                                      title: video.compositionSummary,
+                                                      color: AppColors.black54,
+                                                      fontSize: 11,
+                                                      maxLines: 1,
+                                                    ),
+                                                  1.5.h.height,
+                                                  CustomTextWidget(
+                                                    title: video.durationFormatted.isNotEmpty
+                                                        ? video.durationFormatted
+                                                        : '--:--',
+                                                    color: AppColors.black54,
+                                                    fontSize: 12,
+                                                  ),
+                                                ],
                                               ),
-                                            ),
-                                            CustomTextWidget(
-                                              title: 'October 25, 2019',
-                                              color: AppColors.black54,
-                                            ),
-                                            1.5.h.height,
-                                            CustomTextWidget(
-                                              title: '5 hours, 02:30sec',
-                                              color: AppColors.black54,
                                             ),
                                           ],
                                         ),
-                                      ],
-                                    ),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 10,
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 10),
+                                            child: SvgPicture.asset(AppImages.line),
                                           ),
-                                          child: SvgPicture.asset(
-                                            AppImages.line,
+                                          3.h.height,
+                                          CustomTextWidget(
+                                            title: video.fileSizeFormatted,
+                                            color: AppColors.black54,
+                                            fontSize: 12,
                                           ),
-                                        ),
-                                        3.h.height,
-                                        CustomTextWidget(
-                                          title: '20MB',
-                                          color: AppColors.black54,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          IconButton(
+                                            icon: const Icon(Icons.delete_outline, size: 20),
+                                            onPressed: () => ctrl.deleteFromHistory(video.id),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              );
-                            },
-                          ),
+                                );
+                              },
+                            ),
+                            );
+                          }),
                         ),
                       ],
                     ),

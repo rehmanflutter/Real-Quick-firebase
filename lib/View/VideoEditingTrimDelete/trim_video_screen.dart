@@ -86,19 +86,16 @@ class _TrimVideoScreenState extends State<TrimVideoScreen> {
       onSave: (outputPath) async {
         if (!mounted) return;
         setState(() => _isSaving = false);
-        if (outputPath != null && outputPath.isNotEmpty && File(outputPath).existsSync()) {
+        if (outputPath != null &&
+            outputPath.isNotEmpty &&
+            File(outputPath).existsSync()) {
           final path = await _copyToPersistent(outputPath);
           if (mounted && File(path).existsSync()) {
             widget.onTrimmed(path);
             await Future.delayed(const Duration(milliseconds: 600));
             if (!mounted) return;
             Get.back(result: path);
-            Get.snackbar('Done', 'Video trimmed', snackPosition: SnackPosition.BOTTOM);
-          } else {
-            if (mounted) Get.snackbar('Error', 'Failed to save trimmed video', snackPosition: SnackPosition.BOTTOM);
           }
-        } else {
-          Get.snackbar('Error', 'Failed to trim', snackPosition: SnackPosition.BOTTOM);
         }
       },
     );
@@ -123,18 +120,30 @@ class _TrimVideoScreenState extends State<TrimVideoScreen> {
                 child: SizedBox(
                   width: 24,
                   height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             )
           else ...[
             TextButton(
               onPressed: () => Get.back(),
-              child: const Text('Cancel', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
             ),
             TextButton(
               onPressed: _saveTrimmed,
-              child: const Text('Save Trim', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Save Trim',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ],
@@ -142,10 +151,9 @@ class _TrimVideoScreenState extends State<TrimVideoScreen> {
       body: _isVideoLoaded
           ? Column(
               children: [
-                if (_isSaving) const LinearProgressIndicator(backgroundColor: Colors.grey),
-                Expanded(
-                  child: VideoViewer(trimmer: _trimmer),
-                ),
+                if (_isSaving)
+                  const LinearProgressIndicator(backgroundColor: Colors.grey),
+                Expanded(child: VideoViewer(trimmer: _trimmer)),
                 TrimBoxWidget(
                   videoPath: _normalizedPath,
                   duration: _videoDuration ?? Duration.zero,
@@ -153,17 +161,21 @@ class _TrimVideoScreenState extends State<TrimVideoScreen> {
                   endValue: _endValue,
                   onStartChanged: (v) => setState(() {
                     _startValue = v;
-                    if (_startValue >= _endValue) _endValue = (_startValue + 0.05).clamp(0.0, 1.0);
+                    if (_startValue >= _endValue)
+                      _endValue = (_startValue + 0.05).clamp(0.0, 1.0);
                   }),
                   onEndChanged: (v) => setState(() {
                     _endValue = v;
-                    if (_endValue <= _startValue) _startValue = (_endValue - 0.05).clamp(0.0, 1.0);
+                    if (_endValue <= _startValue)
+                      _startValue = (_endValue - 0.05).clamp(0.0, 1.0);
                   }),
                 ),
                 IconButton(
                   iconSize: 56,
                   icon: Icon(
-                    _isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                    _isPlaying
+                        ? Icons.pause_circle_filled
+                        : Icons.play_circle_filled,
                     color: Colors.white,
                   ),
                   onPressed: () async {

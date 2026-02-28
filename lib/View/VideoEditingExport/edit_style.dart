@@ -1,4 +1,6 @@
+import 'package:e_learning/Controller/HomeController/edit_video_page_controller.dart';
 import 'package:e_learning/Controller/HomeController/video_caption_controller.dart';
+import 'package:e_learning/Model/export_data_model.dart';
 import 'package:e_learning/Routes/app_routes.dart';
 import 'package:e_learning/View/VideoEditingExport/widgets/thumb_style.dart';
 import 'package:e_learning/core/Extension/extension.dart';
@@ -84,7 +86,16 @@ class EditStyle extends StatelessWidget {
                         2.w.width,
                         CustomContainer(
                           onTap: () {
-                            Navigator.pushNamed(context, AppRoutes.videoExport);
+                            ExportDataModel? exportData;
+                            if (Get.isRegistered<EditVideoPageController>()) {
+                              final ctrl = Get.find<EditVideoPageController>();
+                              exportData = ExportDataModel(
+                                videoPaths: List.from(ctrl.videoPaths),
+                                audioPaths: List.from(ctrl.audioPaths),
+                                captionItems: List.from(ctrl.captionItems),
+                              );
+                            }
+                            Get.toNamed(AppRoutes.videoExport, arguments: exportData);
                           },
                           width: 26.w,
                           height: 4.5.h,

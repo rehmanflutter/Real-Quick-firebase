@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "993753301377",
+    "project_id": "tryto-e9a7d",
+    "storage_bucket": "tryto-e9a7d.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993753301377:android:52cf72dee9fa6f2d6aa880",
+        "android_client_info": {
+          "package_name": "com.example.e_learning"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "993753301377-pmjd3aqcvq32irnb9nv4g1j01c4u3hrl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDL5TnVJv9vbVbmnDOQrC9sx1XfdlFYcRE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "993753301377-pmjd3aqcvq32irnb9nv4g1j01c4u3hrl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

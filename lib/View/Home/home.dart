@@ -1,12 +1,17 @@
+import 'dart:io';
+import 'package:e_learning/Controller/AuthController/auth_controller.dart';
+import 'package:e_learning/Controller/HomeController/history_controller.dart';
 import 'package:e_learning/Controller/HomeController/home_controller.dart';
 import 'package:e_learning/Controller/HomeController/video_record_controller.dart';
+import 'package:e_learning/Routes/app_routes.dart';
+import 'package:e_learning/View/Drafts/history_video_player.dart';
 import 'package:e_learning/View/Home/widgets/camera_screen.dart';
-import 'package:e_learning/View/Home/widgets/edit_bottom_sheet.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
 import 'package:e_learning/core/common/utils/app_images.dart';
 import 'package:e_learning/core/common/widgets/custamContainer.dart';
+import 'package:e_learning/core/common/widgets/video_thumbnail_image.dart';
 import 'package:e_learning/core/common/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -18,9 +23,10 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 class HomePage extends StatelessWidget {
   HomePage({super.key});
   final controller = Get.put(HomeController());
-  final VideoCameraController videoRecordController = Get.put(
-    VideoCameraController(),
-  );
+  final videoRecordController = Get.put(VideoCameraController());
+  final AuthController authController = Get.isRegistered<AuthController>()
+      ? Get.find<AuthController>()
+      : Get.put(AuthController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {
@@ -40,43 +46,126 @@ class HomePage extends StatelessWidget {
                       circular: 10,
                       borderCol: Colors.black12,
                       borders: true,
-                      child: Container(
-                        width: 60.w,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundImage: AssetImage(
-                                  AppImages.profileimage,
+                      child:
+                          //  Container(
+                          //   width: 60.w,
+                          //   child: Padding(
+                          //     padding: const EdgeInsets.all(8.0),
+                          //     child: Row(
+                          //       children: [
+                          //         CircleAvatar(
+                          //           backgroundImage: AssetImage(
+                          //             AppImages.profileimage,
+                          //           ),
+                          //         ),
+                          //         2.w.width,
+                          //         Column(
+                          //           crossAxisAlignment: CrossAxisAlignment.start,
+                          //           children: [
+                          //             Row(
+                          //               children: [
+                          //                 CustomTextWidget(
+                          //                   title: 'Hi John',
+                          //                   fontWeight: FontWeight.w500,
+                          //                 ),
+                          //                 SvgPicture.asset(
+                          //                   AppImages.diamond,
+                          //                   height: 3.h,
+                          //                 ),
+                          //               ],
+                          //             ),
+                          //             CustomTextWidget(
+                          //               title: 'Welcome Back Today',
+                          //               color: AppColors.black54,
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                          Obx(() {
+                            final user = authController.currentUser.value;
+                            // final firstName =
+                            //     user?.name.split(' ').first ?? 'Guest';
+                            final fullName = user?.name ?? 'Guest';
+                            return Container(
+                              width: 60.w,
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  children: [
+                                    // ── Profile Image ──
+                                    CircleAvatar(
+                                      radius: 25,
+                                      backgroundColor: AppColors.primaryColor
+                                          .withOpacity(0.2),
+                                      backgroundImage:
+                                          user?.profileImage != null &&
+                                              user!.profileImage!.isNotEmpty
+                                          ? NetworkImage(user.profileImage!)
+                                          : AssetImage(AppImages.profileimage)
+                                                as ImageProvider,
+                                      child:
+                                          user?.profileImage == null ||
+                                              user!.profileImage!.isEmpty
+                                          ? Icon(
+                                              Icons.person,
+                                              size: 30,
+                                              color: AppColors.primaryColor,
+                                            )
+                                          : null,
+                                    ),
+
+                                    2.w.width,
+
+                                    // ── User Info ──
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              // ── Name ──
+                                              Flexible(
+                                                child: CustomTextWidget(
+                                                  maxLines: 1,
+                                                  title: 'Hi $fullName',
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+
+                                              // ── Premium Badge ──
+                                              if (user?.isPremium == true)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        left: 4,
+                                                      ),
+                                                  child: SvgPicture.asset(
+                                                    AppImages.diamond,
+                                                    height: 3.h,
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+
+                                          // ── Welcome Message ──
+                                          CustomTextWidget(
+                                            title: 'Welcome Back Today',
+                                            color: AppColors.black54,
+                                            fontSize: 12,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              2.w.width,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      CustomTextWidget(
-                                        title: 'Hi John',
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      SvgPicture.asset(
-                                        AppImages.diamond,
-                                        height: 3.h,
-                                      ),
-                                    ],
-                                  ),
-                                  CustomTextWidget(
-                                    title: 'Welcome Back Today',
-                                    color: AppColors.black54,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            );
+                          }),
                     ),
                     10.w.width,
                   ],
@@ -152,88 +241,127 @@ class HomePage extends StatelessWidget {
                       title: '  History',
                       fontWeight: FontWeight.w500,
                     ),
-                    CustomTextWidget(
-                      title: 'View all ',
-                      color: AppColors.primaryColor,
+                    InkWell(
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.historyPage),
+                      child: CustomTextWidget(
+                        title: 'View all ',
+                        color: AppColors.primaryColor,
+                      ),
                     ),
                   ],
                 ),
                 2.h.height,
 
                 Expanded(
-                  child: ListView.builder(
-                    padding: EdgeInsets.all(0),
-                    itemCount: 4,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
+                  child: Obx(() {
+                    final historyCtrl = Get.isRegistered<HistoryController>()
+                        ? Get.find<HistoryController>()
+                        : Get.put(HistoryController(), permanent: true);
+                    final list = historyCtrl.historyVideos.take(5).toList();
+                    if (list.isEmpty) {
+                      return Center(
+                        child: CustomTextWidget(
+                          title:
+                              'No videos yet.\nExport a video to save it here.',
+                          color: AppColors.black54,
+                          fontSize: 12,
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    }
+                    return ListView.builder(
+                      padding: EdgeInsets.all(0),
+                      itemCount: list.length,
+                      itemBuilder: (context, index) {
+                        final video = list[index];
+                        final videoPath = video.localPath;
+                        final hasLocal =
+                            videoPath != null &&
+                            videoPath.isNotEmpty &&
+                            File(videoPath).existsSync();
+                        final hasUrl = video.downloadUrl.isNotEmpty;
+                        final canOpen = hasLocal || hasUrl;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: InkWell(
+                            onTap: canOpen
+                                ? () {
+                                    if (hasLocal) {
+                                      Navigator.of(context).pushNamed(
+                                        AppRoutes.editVideoPage,
+                                        arguments: videoPath,
+                                      );
+                                    } else {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => HistoryVideoPlayer(
+                                            pathOrUrl: video.downloadUrl,
+                                            isNetworkUrl: true,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                : null,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CustomContainer(
-                                  width: 25.w,
-                                  height: 11.h,
-                                  circular: 10,
-                                  imageDecoration: DecorationImage(
-                                    image: AssetImage(AppImages.imagedame),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                1.w.width,
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                Row(
                                   children: [
-                                    Container(
-                                      child: CustomTextWidget(
-                                        title: 'Tracy Courthouse Rebid',
-                                        color: Color(0xff272727),
+                                    SizedBox(
+                                      width: 25.w,
+                                      height: 11.h,
+                                      child: VideoThumbnailImage(
+                                        imageUrl: video.thumbnailUrl,
+                                        videoPath: video.localPath,
+                                        width: 25.w,
+                                        height: 11.h,
+                                        fit: BoxFit.cover,
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
-                                    CustomTextWidget(
-                                      title: 'October 25, 2019',
-                                      color: AppColors.black54,
-                                    ),
-                                    1.5.h.height,
-                                    CustomTextWidget(
-                                      title: '5 months ago, 50MB',
-                                      color: AppColors.black54,
+                                    1.w.width,
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        CustomTextWidget(
+                                          title: video.title,
+                                          color: Color(0xff272727),
+                                          maxLines: 1,
+                                        ),
+
+                                        CustomTextWidget(
+                                          title: video.dateFormatted,
+                                          color: AppColors.black54,
+                                          fontSize: 12,
+                                        ),
+                                        2.h.height,
+                                        if (video.compositionSummary.isNotEmpty)
+                                          CustomTextWidget(
+                                            title: video.compositionSummary,
+                                            color: AppColors.black54,
+                                            fontSize: 11,
+                                            maxLines: 1,
+                                          ),
+                                      ],
                                     ),
                                   ],
                                 ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: SvgPicture.asset(AppImages.line),
+                                ),
                               ],
                             ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 10),
-                              child: GestureDetector(
-                                onTap: () {
-                                  // Call from anywhere with context
-                                  VideoOptionsBottomSheet.show(
-                                    context: context,
-                                    onEdit: () {
-                                      print('Edit clicked');
-                                    },
-                                    onExport: () {
-                                      print('Export clicked');
-                                    },
-                                    onRename: () {
-                                      print('Rename clicked');
-                                    },
-                                    onDelete: () {
-                                      print('Delete clicked');
-                                    },
-                                  );
-                                },
-                                child: SvgPicture.asset(AppImages.line),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                          ),
+                        );
+                      },
+                    );
+                  }),
                 ),
               ],
             ),
@@ -486,6 +614,110 @@ class HomePage extends StatelessWidget {
 //             ],
 //           );
 //         },
+//       ),
+//     );
+//   }
+// }
+
+
+
+// import 'package:e_learning/Controller/AuthController/auth_controller.dart';
+// import 'package:e_learning/core/Extension/extension.dart';
+// import 'package:e_learning/core/common/app_text.dart';
+// import 'package:e_learning/core/common/utils/Themes/app_color.dart';
+// import 'package:e_learning/core/common/utils/app_images.dart';
+// import 'package:flutter/material.dart';
+// import 'package:flutter_svg/flutter_svg.dart';
+// import 'package:get/get.dart';
+// import 'package:responsive_sizer/responsive_sizer.dart';
+
+// class HomeScreen extends StatelessWidget {
+//   const HomeScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     // ✅ Get AuthController
+//     final AuthController authController = Get.find<AuthController>();
+
+//     return Scaffold(
+//       body: Column(
+//         children: [
+//           // ✅ User Profile Section
+//           Obx(
+//             () {
+//               final user = authController.currentUser.value;
+//               final firstName = user?.name.split(' ').first ?? 'Guest';
+
+//               return Container(
+//                 width: 60.w,
+//                 child: Padding(
+//                   padding: const EdgeInsets.all(8.0),
+//                   child: Row(
+//                     children: [
+//                       // ── Profile Image ──
+//                       CircleAvatar(
+//                         radius: 25,
+//                         backgroundColor: AppColors.primaryColor.withOpacity(0.2),
+//                         backgroundImage: user?.profileImage != null && user!.profileImage!.isNotEmpty
+//                             ? NetworkImage(user.profileImage!)
+//                             : AssetImage(AppImages.profileimage) as ImageProvider,
+//                         child: user?.profileImage == null || user!.profileImage!.isEmpty
+//                             ? Icon(
+//                                 Icons.person,
+//                                 size: 30,
+//                                 color: AppColors.primaryColor,
+//                               )
+//                             : null,
+//                       ),
+
+//                       2.w.width,
+
+//                       // ── User Info ──
+//                       Expanded(
+//                         child: Column(
+//                           crossAxisAlignment: CrossAxisAlignment.start,
+//                           children: [
+//                             Row(
+//                               children: [
+//                                 // ── Name ──
+//                                 Flexible(
+//                                   child: CustomTextWidget(
+//                                     title: 'Hi $firstName',
+//                                     fontWeight: FontWeight.w500,
+//                                     fontSize: 16,
+//                                   ),
+//                                 ),
+                                
+//                                 // ── Premium Badge ──
+//                                 if (user?.isPremium == true)
+//                                   Padding(
+//                                     padding: const EdgeInsets.only(left: 4),
+//                                     child: SvgPicture.asset(
+//                                       AppImages.diamond,
+//                                       height: 3.h,
+//                                     ),
+//                                   ),
+//                               ],
+//                             ),
+
+//                             // ── Welcome Message ──
+//                             CustomTextWidget(
+//                               title: 'Welcome Back Today',
+//                               color: AppColors.black54,
+//                               fontSize: 12,
+//                             ),
+//                           ],
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               );
+//             },
+//           ),
+
+//           // ... rest of your home screen content
+//         ],
 //       ),
 //     );
 //   }

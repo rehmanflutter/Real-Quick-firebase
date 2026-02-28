@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:e_learning/Routes/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:e_learning/View/Home/widgets/vide_preview_page.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class VideoCameraController extends GetxController {
   CameraController? cameraController;
@@ -69,26 +70,6 @@ class VideoCameraController extends GetxController {
     }
 
     try {
-      final cameraStatus = await Permission.camera.request();
-      final micStatus = await Permission.microphone.request();
-
-      if (!cameraStatus.isGranted) {
-        Get.snackbar(
-          'Permission Required',
-          'Camera permission is required.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-      if (!micStatus.isGranted) {
-        Get.snackbar(
-          'Permission Required',
-          'Microphone permission is required.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-
       cameras = await availableCameras();
       if (cameras == null || cameras!.isEmpty) {
         Get.snackbar(
@@ -101,7 +82,13 @@ class VideoCameraController extends GetxController {
 
       await _initCameraWithLens(CameraLensDirection.back);
       isInitialized.value = true;
-    } catch (e) {
+    } on CameraException catch (_) {
+      Get.snackbar(
+        'Permission Required',
+        'Camera/microphone permission is required. Please grant it in Settings.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (_) {
       Get.snackbar(
         'Camera Error',
         'Failed to start camera. Try again.',
@@ -232,33 +219,41 @@ class VideoCameraController extends GetxController {
   var selectedVideos = <XFile>[].obs;
   var isLoading = false.obs;
 
+  /// Fallback when image_picker channel fails (e.g. release APK). Uses file_picker.
+  Future<List<XFile>> _pickVideosWithFilePicker({bool allowMultiple = false}) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.video,
+      allowMultiple: allowMultiple,
+    );
+    if (result == null || result.files.isEmpty) return [];
+    final list = <XFile>[];
+    for (final f in result.files) {
+      final path = f.path;
+      if (path != null && path.isNotEmpty && File(path).existsSync()) {
+        list.add(XFile(path));
+      }
+    }
+    return list;
+  }
+
   // Pick single video
   Future<void> pickSingleVideo() async {
     try {
       isLoading.value = true;
-
-      // Request permission
-      final status = await Permission.photos.request();
-
-      if (!status.isGranted) {
-        Get.snackbar(
-          'Permission Denied',
-          'Please allow access to photos to pick videos from gallery. Open Settings to grant access.',
-          snackPosition: SnackPosition.BOTTOM,
-          mainButton: TextButton(
-            onPressed: () => openAppSettings(),
-            child: const Text('Open Settings'),
-          ),
+      XFile? video;
+      try {
+        video = await _picker.pickVideo(
+          source: ImageSource.gallery,
+          maxDuration: const Duration(minutes: 5),
         );
-        isLoading.value = false;
-        return;
+      } on PlatformException catch (e) {
+        if (e.code == 'channel-error' || (e.message != null && (e.message!.contains('pickMedia') || e.message!.contains('pickVideos')))) {
+          final list = await _pickVideosWithFilePicker(allowMultiple: false);
+          video = list.isNotEmpty ? list.first : null;
+        } else {
+          rethrow;
+        }
       }
-
-      // Pick video
-      final XFile? video = await _picker.pickVideo(
-        source: ImageSource.gallery,
-        maxDuration: const Duration(minutes: 5),
-      );
 
       if (video != null) {
         selectedVideos.add(video);
@@ -281,32 +276,17 @@ class VideoCameraController extends GetxController {
     }
   }
 
-  // Pick multiple videos
+  // Pick multiple videos (falls back to FilePicker when image_picker channel fails, e.g. release APK)
   Future<void> pickMultipleVideos(BuildContext context) async {
     try {
       isLoading.value = true;
+      List<XFile> videos = <XFile>[];
 
-      // Request permission
-      final status = await Permission.photos.request();
-
-      if (!status.isGranted) {
-        Get.snackbar(
-          'Permission Denied',
-          'Please allow access to photos to pick videos from gallery. Open Settings to grant access.',
-          snackPosition: SnackPosition.BOTTOM,
-          mainButton: TextButton(
-            onPressed: () => openAppSettings(),
-            child: const Text('Open Settings'),
-          ),
-        );
-        isLoading.value = false;
-        return;
+      try {
+        videos = await _picker.pickMultipleMedia(imageQuality: 100);
+      } on PlatformException catch (_) {
+        videos = await _pickVideosWithFilePicker(allowMultiple: true);
       }
-
-      // Pick multiple videos
-      final List<XFile> videos = await _picker.pickMultipleMedia(
-        imageQuality: 100,
-      );
 
       if (videos.isNotEmpty) {
         for (var file in videos) {

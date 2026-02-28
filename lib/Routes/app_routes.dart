@@ -41,9 +41,8 @@ class AppRoutes {
     premiumPage: (_) => PremiumPage(),
     bottomAppBarScreen: (_) => BottomAppBarScreen(),
     draftsPage: (_) => DraftsPage(),
-    historyPage: (_) => HistoryPage(),
-    editVideoPage: (_) => EditVideoPage(),
-    videoExport: (_) => VideoExport(),
+    // historyPage and editVideoPage are handled by onGenerateRoute in main.dart (no-animation) to avoid LateInitializationError
+    videoExport: (_) => VideoExport(), 
     editStyle: (_) => EditStyle(),
     aIVoiceover: (_) => AIVoiceover(),
     // profileScreen: (_) => ProfileScreen(),

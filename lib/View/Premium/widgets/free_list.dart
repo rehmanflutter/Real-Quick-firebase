@@ -1,3 +1,4 @@
+import 'package:e_learning/Routes/app_routes.dart';
 import 'package:e_learning/core/Extension/extension.dart';
 import 'package:e_learning/core/common/app_text.dart';
 import 'package:e_learning/core/common/utils/Themes/app_color.dart';
@@ -6,6 +7,8 @@ import 'package:e_learning/core/common/widgets/custamContainer.dart';
 import 'package:e_learning/core/common/widgets/custom_Button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/state_manager.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 class FreeList extends StatelessWidget {
@@ -103,7 +106,12 @@ class FreeList extends StatelessWidget {
           ),
         ),
         13.h.height,
-        MainCustomButton(title: 'Continue', onTap: () {}),
+        MainCustomButton(
+          title: 'Continue',
+          onTap: () {
+            Get.offAllNamed(AppRoutes.bottomAppBarScreen);
+          },
+        ),
       ],
     );
   }

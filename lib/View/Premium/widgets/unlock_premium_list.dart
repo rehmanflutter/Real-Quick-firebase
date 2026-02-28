@@ -101,15 +101,15 @@ class UnlockPremiumList extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          CustomTextWidget(title: '\$200', fontSize: 20),
+                          CustomTextWidget(title: '\$199.99', fontSize: 20),
                           CustomTextWidget(
                             title: '/yearly',
                             color: AppColors.black54,
                           ),
-                          15.w.width,
+                          9.w.width,
                           CustomContainer(
-                            width: 23.w,
-                            height: 30,
+                            width: 22.w,
+                            height: 28,
                             circular: 50,
                             color: AppColors.primaryColor,
                             child: CustomTextWidget(
@@ -184,7 +184,13 @@ class UnlockPremiumList extends StatelessWidget {
           ),
         ),
         2.h.height,
-        MainCustomButton(title: 'Continue', onTap: () {}),
+        MainCustomButton(
+          title: 'Continue',
+          onTap: () {
+            // monthly = $19.99, yearly = $199.99 (set in controller)
+            controller.makeStripePayment();
+          },
+        ),
       ],
     );
   }
