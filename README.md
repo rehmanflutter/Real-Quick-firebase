@@ -1,12 +1,75 @@
-# E_learning
-
-A new Flutter project.
-
-Flutter 3.38.5 • channel stable • https://github.com/flutter/flutter.git
 
 
-Tools • Dart 3.10.4 • DevTools 2.51.1
 
+
+
+
+# RealQuick  E_learning
+
+RealQuick is a Flutter-based cross-platform mobile application that enables eLearning professionals to quickly create, edit, package, and distribute short-form training content. Users can record or import videos, add voice narration or AI-generated voiceovers, generate captions, and export content as SCORM-compliant packages for Learning Management Systems (LMS).
+
+## Key Features
+
+* User authentication and profile management
+* Video recording and importing
+* Video trimming, editing, and clip sequencing
+* AI voiceovers powered by ElevenLabs
+* Automatic caption generation and editing
+* SCORM 1.2, SCORM 2004, AICC, xAPI, and cmi5 export support
+* Publish history and usage tracking
+* Subscription-based feature access
+* In-app purchases for additional publishing credits
+* Cross-platform support for iOS and Android
+
+## Project Structure
+
+```text
+lib/
+├── Controller/
+├── Model/
+├── Routes/
+│   └── app_routes.dart
+├── View/
+│   ├── Audio/
+│   ├── Auth/
+│   ├── Drafts/
+│   ├── Home/
+│   ├── Premium/
+│   ├── SplashOnboarding/
+│   ├── VideoEditingExport/
+│   ├── VideoEditingTrimDelete/
+│   └── Profile/
+├── core/
+│   ├── Extension/
+│   ├── Service/
+│   ├── common/
+│   └── config/
+└── main.dart
+```
+
+## Technology Stack
+
+* Flutter 3.38.5
+* DevTools 2.51.1
+* Dart
+* ElevenLabs AI Voice API
+* SCORM Package Generation
+* iOS & Android Support
+* Modern Liquid Glass UI Design
+
+## Run Locally
+
+```bash
+flutter --version
+flutter pub get
+flutter run
+```
+
+Build release APK:
+
+```bash
+flutter build apk --release
+```
 
 
 <p align="center">
