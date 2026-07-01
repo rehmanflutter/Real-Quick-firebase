@@ -1,3 +1,4 @@
+<img width="1344" height="768" alt="Whisk_823bd095f02051d9a7c445f1801f101fdr" src="https://github.com/user-attachments/assets/ecb1ee6c-62e9-4812-ba5a-8cfea835fe8d" />
 
 
 
@@ -71,6 +72,7 @@ Build release APK:
 flutter build apk --release
 ```
 
+<img width="1344" height="768" alt="Whisk_823bd095f02051d9a7c445f1801f101fdr" src="https://github.com/user-attachments/assets/d4a7ee5b-3b97-46a5-b83b-624405d47836" />
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/93e4e528-3420-4f78-89c6-9c6313427c39" width="30%" />
