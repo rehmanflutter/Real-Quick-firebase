@@ -1,4 +1,3 @@
-<img width="1344" height="768" alt="Whisk_823bd095f02051d9a7c445f1801f101fdr" src="https://github.com/user-attachments/assets/ecb1ee6c-62e9-4812-ba5a-8cfea835fe8d" />
 
 
 
